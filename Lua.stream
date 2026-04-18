@@ -1,0 +1,120 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local KEY = "MACTOP" -- 🔑 cambia esto
+
+local unlocked = false
+local enabled = false
+
+-- GUI BASE
+local gui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+gui.ResetOnSpawn = false
+
+-- FRAME KEY
+local keyFrame = Instance.new("Frame", gui)
+keyFrame.Size = UDim2.new(0,250,0,160)
+keyFrame.Position = UDim2.new(0.5,-125,0.5,-80)
+keyFrame.BackgroundColor3 = Color3.fromRGB(10,10,10)
+
+local title = Instance.new("TextLabel", keyFrame)
+title.Size = UDim2.new(1,0,0.25,0)
+title.Text = "ENTER KEY"
+title.TextColor3 = Color3.new(1,1,1)
+title.BackgroundTransparency = 1
+
+local box = Instance.new("TextBox", keyFrame)
+box.Size = UDim2.new(1,-20,0.25,0)
+box.Position = UDim2.new(0,10,0.35,0)
+box.PlaceholderText = "Key..."
+box.Text = ""
+box.BackgroundColor3 = Color3.fromRGB(30,30,30)
+box.TextColor3 = Color3.new(1,1,1)
+
+local verify = Instance.new("TextButton", keyFrame)
+verify.Size = UDim2.new(1,-20,0.25,0)
+verify.Position = UDim2.new(0,10,0.7,0)
+verify.Text = "VERIFY"
+verify.BackgroundColor3 = Color3.fromRGB(170,0,0)
+verify.TextColor3 = Color3.new(1,1,1)
+
+-- FRAME PRINCIPAL (TU GUI)
+local frame, btn
+
+local function createMain()
+	frame = Instance.new("Frame", gui)
+	frame.Size = UDim2.new(0,220,0,140)
+	frame.Position = UDim2.new(0.5,-110,0.5,-70)
+	frame.BackgroundColor3 = Color3.fromRGB(10,10,10)
+	frame.Active = true
+	frame.Draggable = true
+
+	local title = Instance.new("TextLabel", frame)
+	title.Size = UDim2.new(1,0,0.3,0)
+	title.Text = "! Mac Top"
+	title.TextColor3 = Color3.new(1,1,1)
+	title.BackgroundTransparency = 1
+
+	btn = Instance.new("TextButton", frame)
+	btn.Size = UDim2.new(1,-20,0.4,0)
+	btn.Position = UDim2.new(0,10,0.45,0)
+	btn.Text = "Hide Name: OFF"
+	btn.BackgroundColor3 = Color3.fromRGB(170,0,0)
+	btn.TextColor3 = Color3.new(1,1,1)
+
+	btn.MouseButton1Click:Connect(function()
+		enabled = not enabled
+		btn.Text = "Hide Name: "..(enabled and "ON" or "OFF")
+		btn.BackgroundColor3 = enabled and Color3.fromRGB(0,170,0) or Color3.fromRGB(170,0,0)
+	end)
+end
+
+-- VALIDAR KEY
+verify.MouseButton1Click:Connect(function()
+	if box.Text == KEY then
+		verify.Text = "OK"
+		verify.BackgroundColor3 = Color3.fromRGB(0,170,0)
+		task.wait(1)
+		keyFrame:Destroy()
+		unlocked = true
+		createMain()
+	else
+		verify.Text = "WRONG"
+	end
+end)
+
+-- FUNCIONES ORIGINALES
+local function hideCharacterName(char)
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	end
+
+	for _,v in pairs(char:GetDescendants()) do
+		if v:IsA("BillboardGui") or v:IsA("SurfaceGui") then
+			v:Destroy()
+		end
+	end
+end
+
+local function hideUIName()
+	for _,ui in pairs(player.PlayerGui:GetDescendants()) do
+		if ui:IsA("TextLabel") or ui:IsA("TextButton") then
+			if ui.Text and (string.find(ui.Text, player.Name) or string.find(ui.Text, player.DisplayName)) then
+				ui.Text = "Mac Top"
+			end
+		end
+	end
+end
+
+-- LOOP
+RunService.RenderStepped:Connect(function()
+	if not unlocked or not enabled then return end
+
+	local char = player.Character
+	if char then
+		hideCharacterName(char)
+	end
+
+	hideUIName()
+end)
